@@ -2,11 +2,11 @@ const Discord = require('discord.js');
 const client = new Discord.Client({intents : 3276799});
 const commandHandler = require('./handlers/commandsHanlder');
 const slashCommandHandler = require('./handlers/slashCommandsHanlder');
-const fs = require('fs');
 const cron = require('cron');
 
 const private = require('./private.json');
-const memberStats = require('./memberStats.json');
+
+const { statements } = require('./database');
 
 client.commands = new Discord.Collection();
 
@@ -56,56 +56,49 @@ function formatDate(date) {
 }
 
 function ensureMemberExists(member) {
-    if (!memberStats[member.id]) {
-        memberStats[member.id] = {
-            username: member.displayName,
-            messageCount: 0,
-            lastMessage: "yousk2",
-            sameMessageCount: 0,
-            firstJoinDate: formatDate(new Date()),
-            isInGuild: true
-        };
+    const existingMember = statements.getMember.get(member.id);
+
+    if (!existingMember) {
+        statements.insertMember.run(
+            member.id,
+            member.displayName,
+            formatDate(new Date())
+        );
         return true;
     }
 
-    memberStats[member.id].isInGuild = true;
+    statements.markMemberInGuild.run(member.id);
     return false;
-}
-
-function saveMemberStats() {
-    fs.writeFile(
-        "./memberStats.json",
-        JSON.stringify(memberStats, null, 4),
-        err => {
-            if (err) console.error("Error saving memberStats:", err);
-        }
-    );
 }
 
 client.on('ready', async () => {
     console.log('Alexandre is ready !');
 	let birthday = new cron.CronJob('0 30 09 * * *', action => {
-		let hasBirthday = [];
-		for (let i = 0; i < Object.keys(memberStats).length; i++) {
-			let arrayKey = Object.keys(memberStats)[i];
-			if (memberStats[arrayKey].hasOwnProperty('birthday')) {
-				if (memberStats[arrayKey].birthday.slice(0,-5) == formatDate(new Date()).slice(0,-5) && memberStats[arrayKey].isInGuild) {
-					let age = formatDate(new Date()).slice(-4) - memberStats[arrayKey].birthday.slice(-4);
-					hasBirthday.push(`${memberStats[arrayKey].username} (${age} ans)`);
-				}
-			}
-		}
-		if (hasBirthday.length == 0) {
+		const today = formatDate(new Date()).slice(0, -5);
+	
+		const birthdayMembers = statements.getBirthdays.all(today);
+	
+		const hasBirthday = birthdayMembers.map(member => {
+			const age = formatDate(new Date()).slice(-4) -
+				member.birthday.slice(-4);
+	
+			return `${member.username} (${age} ans)`;
+		});
+	
+		if (hasBirthday.length === 0) {
 			return;
 		}
-		else if (hasBirthday.length == 1) {
-			client.channels.cache.get('985210201424674890').send(`@everyone Souhaitez tous un joyeux anniversaire à **${hasBirthday[0]}**`);
+		else if (hasBirthday.length === 1) {
+			client.channels.cache.get('985210201424674890')
+				.send(`@everyone Souhaitez tous un joyeux anniversaire à **${hasBirthday[0]}**`);
 		}
-		else if (hasBirthday.length == 2) {
-			client.channels.cache.get('985210201424674890').send(`@everyone Souhaitez tous un joyeux anniversaire à **${hasBirthday[0]}** et à **${hasBirthday[1]}**`);
+		else if (hasBirthday.length === 2) {
+			client.channels.cache.get('985210201424674890')
+				.send(`@everyone Souhaitez tous un joyeux anniversaire à **${hasBirthday[0]}** et à **${hasBirthday[1]}**`);
 		}
-		else if (hasBirthday.length == 3) {
-			client.channels.cache.get('985210201424674890').send(`@everyone Souhaitez tous un joyeux anniversaire à **${hasBirthday[0]}, ${hasBirthday[1]}** et à **${hasBirthday[2]}**`);
+		else if (hasBirthday.length === 3) {
+			client.channels.cache.get('985210201424674890')
+				.send(`@everyone Souhaitez tous un joyeux anniversaire à **${hasBirthday[0]}, ${hasBirthday[1]}** et à **${hasBirthday[2]}**`);
 		}
 	});
 	birthday.start();
@@ -114,14 +107,12 @@ client.on('ready', async () => {
 
 // Actions s'éxécutant lorsqu'un membre rejoint le serveur
 client.on('guildMemberAdd', member => {
-	ensureMemberExists(member);
-    saveMemberStats();
+    ensureMemberExists(member);
 });
 
+// Actions s'éxécutant lorsqu'un membre quitte le serveur
 client.on('guildMemberRemove', member => {
-	if (!memberStats[member.id]) return;
-	memberStats[member.id].isInGuild = false;
-    saveMemberStats();
+    statements.markMemberOutOfGuild.run(member.id);
 });
 
 client.on('interactionCreate', async interaction => {
@@ -172,49 +163,67 @@ client.on('interactionCreate', async interaction => {
 
 // Actions s'éxécutant lorsqu'un message est envoyé
 client.on('messageCreate', async msg => {
-    if (msg.author.bot) return; // Ne prends pas en compte les messages venant de bot
+    if (msg.author.bot) return;
 
-	if (!memberStats[msg.author.id]) {
-		console.warn(`Missing statistics for ${msg.author.tag}, creating entry.`);	
-		ensureMemberExists(msg.member);
-		saveMemberStats();
-	}
+    if (!statements.getMember.get(msg.author.id)) {
+        console.warn(`Missing statistics for ${msg.author.tag}, creating entry.`);
+        ensureMemberExists(msg.member);
+    }
 
-	// Anti spam
-	if (msg.content != ''){
-		if (msg.content === memberStats[msg.author.id].lastMessage) {
-			memberStats[msg.author.id].sameMessageCount += 1;
-		}
-		else {
-			memberStats[msg.author.id].sameMessageCount = 0;
-		}
-		if (memberStats[msg.author.id].sameMessageCount >= 2) {
-			oldRoleRemover(msg.member);
-			memberStats[msg.author.id].sameMessageCount = 0;
-		}
+    // Anti spam
+    if (msg.content != '') {
+        const memberStats = statements.getMember.get(msg.author.id);
 
-		memberStats[msg.author.id].lastMessage = msg.content;
-		saveMemberStats();
-	}
+        let sameMessageCount;
 
-	// Anti Hacked Accounts
-	if (msg.channel.id == '1572973225845989486') {
-		msg.member.roles.set(['1363604129787678972']);
-		msg.reply({content: 'Vous avez été softban, contactez une Knack ancestrale pour récupérer vos roles !', ephemeral: true});
-		return;
-	}
+        if (msg.content === memberStats.lastMessage) {
+            sameMessageCount = memberStats.sameMessageCount + 1;
+        }
+        else {
+            sameMessageCount = 0;
+        }
 
-	// Compteur de messages envoyés sur le serveur
-	let numberToAdd = 1
-	if (msg.content.match(/\n/gm)) {
-		numberToAdd += msg.content.match(/\n/gm).length;
-	}
-	memberStats[msg.author.id].messageCount += numberToAdd;
-	if (msg.member.nickname == null) {
-		memberStats[msg.author.id].username = msg.author.username;
-	}
-	else {
-		memberStats[msg.author.id].username = msg.member.nickname;
-	}
-	saveMemberStats();
-})
+        if (sameMessageCount >= 2) {
+            oldRoleRemover(msg.member);
+            sameMessageCount = 0;
+        }
+
+        statements.updateAntiSpam.run(
+            msg.content,
+            sameMessageCount,
+            msg.author.id
+        );
+    }
+
+    // Anti Hacked Accounts
+    if (msg.channel.id == '1572973225845989486') {
+        msg.member.roles.set(['1363604129787678972']);
+        msg.reply({
+            content: 'Vous avez été softban, contactez une Knack ancestrale pour récupérer vos roles !',
+            ephemeral: true
+        });
+        return;
+    }
+
+    // Compteur de messages envoyés sur le serveur
+    let numberToAdd = 1;
+
+    if (msg.content.match(/\n/gm)) {
+        numberToAdd += msg.content.match(/\n/gm).length;
+    }
+
+    let username;
+
+    if (msg.member.nickname == null) {
+        username = msg.author.username;
+    }
+    else {
+        username = msg.member.nickname;
+    }
+
+    statements.incrementMessageStats.run(
+        numberToAdd,
+        username,
+        msg.author.id
+    );
+});

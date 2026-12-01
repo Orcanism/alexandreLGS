@@ -1,2 +1,5 @@
 private.json
 memberStats.json
+data/* 
+
+migrate-member-stats.js

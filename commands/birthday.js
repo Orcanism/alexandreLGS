@@ -1,7 +1,17 @@
-const Discord = require('discord.js');
-const fs = require('fs');
 
-const memberStats = require('../memberStats.json');
+const { statements } = require('../database');
+
+function padTo2Digits(num) {
+    return num.toString().padStart(2, '0');
+}
+
+function formatDate(date) {
+    return [
+        padTo2Digits(date.getDate()),
+        padTo2Digits(date.getMonth() + 1),
+        date.getFullYear(),
+    ].join('/');
+}
 
 module.exports = {
     name: 'birthday',
@@ -16,15 +26,24 @@ module.exports = {
     ],
 
     async run(client, msg, args, author) {
-        let regex = new RegExp(/^([0-2][0-9]|(3)[0-1])(\/)(((0)[0-9])|((1)[0-2]))(\/)\d{4}$/gm);
-        if (regex.test(args._hoistedOptions[0].value)) {
-            memberStats[author.id].birthday = args._hoistedOptions[0].value;
-            let memberStatsPush = JSON.stringify(memberStats, null, 4);
-            fs.writeFile("./memberStats.json", memberStatsPush, () => console.error);
+        const birthday = args._hoistedOptions[0].value;
+        const regex = /^([0-2][0-9]|(3)[0-1])(\/)(((0)[0-9])|((1)[0-2]))(\/)\d{4}$/;
+
+        if (regex.test(birthday)) {
+            statements.setBirthday.run(
+                author.id,
+                msg.member.displayName,
+                formatDate(new Date()),
+                birthday
+            );
+
             msg.reply('Votre anniversaire a bien été mis à jour !');
         }
         else {
-            msg.reply({content: 'Le format de la date est incorrecte, le format demandé est : **dd/mm/yyyy**', ephemeral: true});
+            msg.reply({
+                content: 'Le format de la date est incorrecte, le format demandé est : **dd/mm/yyyy**',
+                ephemeral: true
+            });
         }
     }
-}
+};

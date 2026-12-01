@@ -1,25 +1,28 @@
-const Discord = require('discord.js');
-const memberStats = require('../memberStats.json');
+
+const { statements } = require('../database');
 
 module.exports = {
     name: 'leaderboard',
     description: 'Envoie le classement des knacks les plus actives du serveur',
 
     async run(client, msg, args, author) {
-        let leaderboardArray = [];
-        for (let i = 0; i < Object.keys(memberStats).length; i++) {
-            let arrayKey = Object.keys(memberStats)[i];
-            leaderboardArray.push(memberStats[arrayKey]);
+        const leaderboardArray = statements.getLeaderboard.all();
+
+        if (leaderboardArray.length < 4) {
+            return msg.reply('Il n\'y a pas encore assez de membres pour établir le classement.');
         }
-        leaderboardArray = leaderboardArray.sort((a, b) => {
-            if (b.messageCount < a.messageCount) {
-                return -1;
-            }
-        }).slice(0, 4);
-        let firstPlace = `:first_place: **- ${leaderboardArray[0].username}** avec **${leaderboardArray[0].messageCount}** messages !`;
-        let secondPlace = `:second_place: **- ${leaderboardArray[1].username}** avec **${leaderboardArray[1].messageCount}** messages !`;
-        let thirdPlace = `:third_place: **- ${leaderboardArray[2].username}** avec **${leaderboardArray[2].messageCount}** messages !`;
-        let fourthPlace = `:chocolate_bar: **- ${leaderboardArray[3].username}** avec **${leaderboardArray[3].messageCount}** messages !`;
-        msg.reply('Voici les knacks les plus actives du serveur !\n\n' + firstPlace + '\n' + secondPlace + '\n' + thirdPlace + '\n' + fourthPlace);
+
+        const firstPlace = `:first_place: **- ${leaderboardArray[0].username}** avec **${leaderboardArray[0].messageCount}** messages !`;
+        const secondPlace = `:second_place: **- ${leaderboardArray[1].username}** avec **${leaderboardArray[1].messageCount}** messages !`;
+        const thirdPlace = `:third_place: **- ${leaderboardArray[2].username}** avec **${leaderboardArray[2].messageCount}** messages !`;
+        const fourthPlace = `:chocolate_bar: **- ${leaderboardArray[3].username}** avec **${leaderboardArray[3].messageCount}** messages !`;
+
+        msg.reply(
+            'Voici les knacks les plus actives du serveur !\n\n' +
+            firstPlace + '\n' +
+            secondPlace + '\n' +
+            thirdPlace + '\n' +
+            fourthPlace
+        );
     }
-}
+};
