@@ -7,53 +7,13 @@ const cron = require('cron');
 const private = require('./private.json');
 
 const { statements } = require('./database');
+const { formatDate } = require('./utils/date');
+const { oldRoleRemover } = require('./utils/roles');
 
 client.commands = new Discord.Collection();
 
 client.login(private.token);
 commandHandler(client);
-
-// Fonction oldRoleRemover, retire l'ancien role de sauce de l'utilisateur
-function oldRoleRemover(member) {
-	// Enleve le ketchup
-	if(member.roles.cache.has('992849670248341714')){
-		member.roles.remove('992849670248341714');
-	}
-	// Enleve la mayonnaise
-	if(member.roles.cache.has('1050446801817317496')){
-		member.roles.remove('1050446801817317496');
-	}
-	// Enleve la moutarde
-	if(member.roles.cache.has('992796420941811812')){
-		member.roles.remove('992796420941811812');
-	}
-	// Enleve la sauce chinoise
-	if(member.roles.cache.has('1057325637951569961')){
-		member.roles.remove('1057325637951569961');
-	}
-	// Enleve la sauce blanche
-	if(member.roles.cache.has('1054889587610243133')){
-		member.roles.remove('1054889587610243133');
-	}
-	// Enleve la sauce curry
-	if(member.roles.cache.has('1058383818823843870')){
-		member.roles.remove('1058383818823843870');
-	}
-	// Enleve la sauce riche
-	if(member.roles.cache.has('1452305712981082204')){
-		member.roles.remove('1452305712981082204');
-	}
-}
-
-// Fonction formatDate, renvoie la date du jour au format dd/mm/yyyy
-function padTo2Digits(num) {return num.toString().padStart(2, '0')}
-function formatDate(date) {
-	return [
-		padTo2Digits(date.getDate()),
-	  	padTo2Digits(date.getMonth() + 1),
-	  	date.getFullYear(),
-	].join('/');
-}
 
 function ensureMemberExists(member) {
     const existingMember = statements.getMember.get(member.id);
