@@ -1,46 +1,26 @@
-
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { EventEmitter } = require('node:events');
-const https = require('https');
 
 const meteo = require('../commands/meteo');
 const uwu = require('../commands/uwu');
 
-function mockHttpResponse(t, statusCode, body) {
-    t.mock.method(https, 'get', (options, callback) => {
-        const response = new EventEmitter();
-        response.statusCode = statusCode;
-
-        callback(response);
-
-        queueMicrotask(() => {
-            response.emit('data', body);
-            response.emit('end');
-        });
-
-        return new EventEmitter();
-    });
+// Remplace fetch par une réponse simulée et renvoie l'espion pour inspecter les appels
+function mockFetch(t, status, body) {
+    return t.mock.method(globalThis, 'fetch', async () => new Response(body, { status }));
 }
 
 function createMockMessage() {
-    let resolveReply;
-
-    const replyPromise = new Promise(resolve => {
-        resolveReply = resolve;
-    });
-
     return {
-        replyPromise,
+        replies: [],
         reply(content) {
-            resolveReply(content);
+            this.replies.push(content);
             return Promise.resolve(content);
         }
     };
 }
 
 test('meteo : affiche les données météo reçues', async (t) => {
-    mockHttpResponse(
+    mockFetch(
         t,
         200,
         JSON.stringify({
@@ -53,29 +33,44 @@ test('meteo : affiche les données météo reçues', async (t) => {
 
     await meteo.run({}, msg, {}, {});
 
-    assert.equal(
-        await msg.replyPromise,
+    assert.deepEqual(msg.replies, [
         'À Skopje il fait **18°** avec une couverture nuageuse de **75%**'
-    );
+    ]);
 });
 
 test('meteo : signale une erreur HTTP', async (t) => {
-    mockHttpResponse(t, 500, 'Internal Server Error');
+    mockFetch(t, 500, 'Internal Server Error');
 
     const msg = createMockMessage();
 
     await meteo.run({}, msg, {}, {});
 
-    assert.deepEqual(await msg.replyPromise, {
+    assert.deepEqual(msg.replies, [{
         content: 'L\'erreur 500 est survenue. Veuillez réessayer',
         ephemeral: true
-    });
+    }]);
+});
+
+test('meteo : interroge l\'API OpenWeather avec un délai maximal', async (t) => {
+    const spy = mockFetch(t, 200, JSON.stringify({ main: { temp: 1 }, clouds: { all: 1 } }));
+
+    await meteo.run({}, createMockMessage(), {}, {});
+
+    const [url, options] = spy.mock.calls[0].arguments;
+    assert.match(url, /^https:\/\/api\.openweathermap\.org\/data\/2\.5\/weather\?lat=42&lon=21\.43&units=metric&lang=fr&appid=/);
+    assert.ok(options.signal instanceof AbortSignal);
+});
+
+test('meteo : une panne réseau remonte l\'erreur (gérée par interactionCreate)', async (t) => {
+    t.mock.method(globalThis, 'fetch', async () => { throw new TypeError('fetch failed'); });
+
+    await assert.rejects(() => meteo.run({}, createMockMessage(), {}, {}), /fetch failed/);
 });
 
 test('uwu : envoie l’URL de l’image reçue', async (t) => {
     const imageUrl = 'https://example.com/cat.jpg';
 
-    mockHttpResponse(
+    mockFetch(
         t,
         200,
         JSON.stringify([{ url: imageUrl }])
@@ -85,18 +80,26 @@ test('uwu : envoie l’URL de l’image reçue', async (t) => {
 
     await uwu.run({}, msg, {}, {});
 
-    assert.equal(await msg.replyPromise, imageUrl);
+    assert.deepEqual(msg.replies, [imageUrl]);
 });
 
 test('uwu : signale une erreur HTTP', async (t) => {
-    mockHttpResponse(t, 500, 'Internal Server Error');
+    mockFetch(t, 500, 'Internal Server Error');
 
     const msg = createMockMessage();
 
     await uwu.run({}, msg, {}, {});
 
-    assert.deepEqual(await msg.replyPromise, {
+    assert.deepEqual(msg.replies, [{
         content: 'L\'erreur 500 est survenue. Veuillez réessayer',
         ephemeral: true
-    });
+    }]);
+});
+
+test('uwu : interroge TheCatAPI', async (t) => {
+    const spy = mockFetch(t, 200, JSON.stringify([{ url: 'https://example.com/cat.jpg' }]));
+
+    await uwu.run({}, createMockMessage(), {}, {});
+
+    assert.equal(spy.mock.calls[0].arguments[0], 'https://api.thecatapi.com/v1/images/search');
 });
