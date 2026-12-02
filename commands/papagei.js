@@ -12,13 +12,13 @@ module.exports = {
         }
     ],
 
-    async run(client, msg, args, author) {
+    async run(client, interaction, args, author) {
         let messageToSend = '';
         let messageToSendList = args._hoistedOptions[0].value.split('|');
         for (let i = 0; i < messageToSendList.length; i++) {
             messageToSend += messageToSendList[i] + '\n';   
         }
-        msg.channel.send(messageToSend);
-        msg.reply({content: 'Voilà pour toi !', flags: Discord.MessageFlags.Ephemeral});
+        await interaction.channel.send(messageToSend);
+        await interaction.reply({content: 'Voilà pour toi !', flags: Discord.MessageFlags.Ephemeral});
     }
 }

@@ -1,4 +1,3 @@
-
 const { statements } = require('../database');
 
 // Fonction getDateElements, donne l'année, le mois ou le jour
@@ -20,11 +19,11 @@ module.exports = {
     name: 'me',
     description: 'Envoie vos statistiques d\'activité sur le serveur',
 
-    async run(client, msg, args, author) {
+    async run(client, interaction, args, author) {
         const memberStats = statements.getMember.get(author.id);
 
         if (!memberStats) {
-            return msg.reply('Tes statistiques sont introuvables.');
+            return interaction.reply('Tes statistiques sont introuvables.');
         }
 
         const authorMessageCount = memberStats.messageCount;
@@ -43,7 +42,7 @@ module.exports = {
 
         const averageDayMessage = (authorMessageCount / timeBetween).toFixed(2);
 
-        msg.reply(
+        await interaction.reply(
             `Tu as envoyé **${authorMessageCount}** messages et tu as rejoins le serveur pour la première fois le **${authorFirstJoinDate}** ce qui fait une moyenne de **${averageDayMessage}** message(s) par jour !`
         );
     }

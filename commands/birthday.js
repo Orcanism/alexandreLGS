@@ -14,22 +14,22 @@ module.exports = {
         }
     ],
 
-    async run(client, msg, args, author) {
+    async run(client, interaction, args, author) {
         const birthday = args._hoistedOptions[0].value;
         const regex = /^([0-2][0-9]|(3)[0-1])(\/)(((0)[0-9])|((1)[0-2]))(\/)\d{4}$/;
 
         if (regex.test(birthday)) {
             statements.setBirthday.run(
                 author.id,
-                msg.member.displayName,
+                interaction.member.displayName,
                 formatDate(new Date()),
                 birthday
             );
 
-            msg.reply('Votre anniversaire a bien été mis à jour !');
+            await interaction.reply('Votre anniversaire a bien été mis à jour !');
         }
         else {
-            msg.reply({
+            await interaction.reply({
                 content: 'Le format de la date est incorrecte, le format demandé est : **dd/mm/yyyy**',
                 flags: Discord.MessageFlags.Ephemeral
             });

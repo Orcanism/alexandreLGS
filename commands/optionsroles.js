@@ -20,8 +20,8 @@ module.exports = {
     name: 'optionsroles',
     description: 'Envoie le message avec le menu de selection de role',
 
-    async run(client, msg, args, author) {
-        msg.channel.send({content: 'Sélectionne l\'une de ces options pour choisir la sauce avec laquelle tu veux être mangé', components: [row]});
-        msg.reply({content: 'Voilà pour toi !', flags: Discord.MessageFlags.Ephemeral});
+    async run(client, interaction, args, author) {
+        await interaction.channel.send({content: 'Sélectionne l\'une de ces options pour choisir la sauce avec laquelle tu veux être mangé', components: [row]});
+        await interaction.reply({content: 'Voilà pour toi !', flags: Discord.MessageFlags.Ephemeral});
     }
 }

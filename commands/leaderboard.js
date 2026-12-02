@@ -1,15 +1,14 @@
-
 const { statements } = require('../database');
 
 module.exports = {
     name: 'leaderboard',
     description: 'Envoie le classement des knacks les plus actives du serveur',
 
-    async run(client, msg, args, author) {
+    async run(client, interaction, args, author) {
         const leaderboardArray = statements.getLeaderboard.all();
 
         if (leaderboardArray.length < 4) {
-            return msg.reply('Il n\'y a pas encore assez de membres pour établir le classement.');
+            return interaction.reply('Il n\'y a pas encore assez de membres pour établir le classement.');
         }
 
         const firstPlace = `:first_place: **- ${leaderboardArray[0].username}** avec **${leaderboardArray[0].messageCount}** messages !`;
@@ -17,7 +16,7 @@ module.exports = {
         const thirdPlace = `:third_place: **- ${leaderboardArray[2].username}** avec **${leaderboardArray[2].messageCount}** messages !`;
         const fourthPlace = `:chocolate_bar: **- ${leaderboardArray[3].username}** avec **${leaderboardArray[3].messageCount}** messages !`;
 
-        msg.reply(
+        await interaction.reply(
             'Voici les knacks les plus actives du serveur !\n\n' +
             firstPlace + '\n' +
             secondPlace + '\n' +
