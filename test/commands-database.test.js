@@ -1,4 +1,3 @@
-
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 
@@ -186,6 +185,9 @@ describe('Commandes avec SQLite', () => {
         t.after(() => {
             database.statements.getMember = original;
         });
+
+        // Heure figée : le calcul de la moyenne arrondit l'écart en jours
+        t.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 5, 15, 10, 0, 0) });
 
         const yesterday = new Date();
         yesterday.setDate(yesterday.getDate() - 1);
