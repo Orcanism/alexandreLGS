@@ -11,6 +11,8 @@ const { CHANNELS, SAUCES } = require('../utils/ids');
 const guildMemberAdd = require('../events/guildMemberAdd');
 const guildMemberRemove = require('../events/guildMemberRemove');
 const messageCreate = require('../events/messageCreate');
+const clientError = require('../events/error');
+const clientWarn = require('../events/warn');
 
 const SAUCE_KETCHUP = SAUCES.KETCHUP;
 const SOFTBAN_CHANNEL = CHANNELS.INTÉRESSANT;
@@ -181,6 +183,25 @@ describe('events/messageCreate', () => {
     });
 });
 
+describe('events/error et warn', () => {
+    it('error : journalise l\'erreur du client', async (t) => {
+        const logged = t.mock.method(console, 'error', () => {});
+        const error = new Error('websocket');
+
+        await clientError.execute({}, error);
+
+        assert.deepEqual(logged.mock.calls[0].arguments, ['[client] Error:', error]);
+    });
+
+    it('warn : journalise l\'avertissement du client', async (t) => {
+        const logged = t.mock.method(console, 'warn', () => {});
+
+        await clientWarn.execute({}, 'attention');
+
+        assert.deepEqual(logged.mock.calls[0].arguments, ['[client] Warning:', 'attention']);
+    });
+});
+
 describe('handlers/eventsHandler', () => {
     it('enregistre tous les fichiers de events/', () => {
         const registered = [];
@@ -194,7 +215,7 @@ describe('handlers/eventsHandler', () => {
 
         assert.deepEqual(registered.map(e => e.name).sort(), expected);
         assert.deepEqual(expected, [
-            'clientReady', 'guildMemberAdd', 'guildMemberRemove', 'interactionCreate', 'messageCreate'
+            'clientReady', 'error', 'guildMemberAdd', 'guildMemberRemove', 'interactionCreate', 'messageCreate', 'warn'
         ]);
         assert.ok(registered.every(e => typeof e.listener === 'function'));
     });
