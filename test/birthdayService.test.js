@@ -2,7 +2,8 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 
 const database = require('../database');
-const { formatBirthdayMessage, getBirthdayMessage } = require('../services/birthdayService');
+const { formatBirthdayMessage, getBirthdayMessage, announceBirthdays } = require('../services/birthdayService');
+const { CHANNELS } = require('../utils/ids');
 
 const PREFIX = '@everyone Souhaitez tous un joyeux anniversaire à ';
 
@@ -57,5 +58,49 @@ describe('services/birthdayService : getBirthdayMessage', () => {
         mockBirthdays(t, []);
 
         assert.equal(getBirthdayMessage(new Date(2026, 2, 15)), null);
+    });
+});
+
+describe('services/birthdayService : announceBirthdays', () => {
+    function mockBirthdays(t, rows) {
+        const original = database.statements.getBirthdays;
+        t.after(() => { database.statements.getBirthdays = original; });
+        database.statements.getBirthdays = { all: () => rows };
+    }
+
+    function createClient(channel) {
+        const requested = [];
+
+        return {
+            requested,
+            channels: { cache: { get: id => { requested.push(id); return channel; } } }
+        };
+    }
+
+    it('envoie le message dans le salon général', async (t) => {
+        mockBirthdays(t, [{ username: 'Alex', birthday: '01/01/2000' }]);
+        const sent = [];
+        const client = createClient({ send: message => { sent.push(message); return Promise.resolve(); } });
+
+        await announceBirthdays(client);
+
+        assert.deepEqual(client.requested, [CHANNELS.GENERAL]);
+        assert.equal(sent.length, 1);
+        assert.match(sent[0], /^@everyone Souhaitez tous un joyeux anniversaire à \*\*Alex \(\d+ ans\)\*\*$/);
+    });
+
+    it('n\'envoie rien sans anniversaire', async (t) => {
+        mockBirthdays(t, []);
+        const client = createClient(undefined);
+
+        await announceBirthdays(client);
+
+        assert.deepEqual(client.requested, []);
+    });
+
+    it('remonte l\'erreur si le salon est introuvable', async (t) => {
+        mockBirthdays(t, [{ username: 'Alex', birthday: '01/01/2000' }]);
+
+        await assert.rejects(() => announceBirthdays(createClient(undefined)), TypeError);
     });
 });

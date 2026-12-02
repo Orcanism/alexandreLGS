@@ -1,5 +1,6 @@
 const { statements } = require('../database');
 const { formatDate } = require('../utils/date');
+const { CHANNELS } = require('../utils/ids');
 
 // Construit le message d'anniversaire à partir d'une liste de pseudos (null s'il n'y en a aucun)
 function formatBirthdayMessage(names) {
@@ -28,4 +29,13 @@ function getBirthdayMessage(date = new Date()) {
     return formatBirthdayMessage(names);
 }
 
-module.exports = { formatBirthdayMessage, getBirthdayMessage };
+// Envoie le message des anniversaires du jour dans le salon général (ne fait rien sans anniversaire)
+async function announceBirthdays(client) {
+    const message = getBirthdayMessage();
+
+    if (message) {
+        await client.channels.cache.get(CHANNELS.GENERAL).send(message);
+    }
+}
+
+module.exports = { formatBirthdayMessage, getBirthdayMessage, announceBirthdays };

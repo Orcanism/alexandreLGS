@@ -209,4 +209,16 @@ describe('handlers/eventsHandler', () => {
 
         assert.deepEqual(calls.markMemberOutOfGuild, [['5']]);
     });
+
+    it('journalise une erreur d\'événement sans la propager', async (t) => {
+        const logged = t.mock.method(console, 'error', () => {});
+        const registered = {};
+
+        eventsHandler({ on: (name, listener) => { registered[name] = listener; } });
+
+        await registered.guildMemberRemove(null);
+
+        assert.equal(logged.mock.callCount(), 1);
+        assert.match(logged.mock.calls[0].arguments[0], /guildMemberRemove/);
+    });
 });
