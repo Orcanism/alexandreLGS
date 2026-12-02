@@ -1,6 +1,7 @@
 const Discord = require('discord.js');
 const { oldRoleRemover } = require('../utils/roles');
 const { SAUCES } = require('../utils/ids');
+const { handleInteractionError } = require('../utils/interactionErrors');
 
 // Choix du menu : valeur du menu -> rôle donné et texte du message (« mangé avec ... »)
 const SAUCE_CHOICES = {
@@ -14,22 +15,22 @@ const SAUCE_CHOICES = {
 };
 
 // Menu de sélection de la sauce
-function handleSauceMenu(interaction) {
+async function handleSauceMenu(interaction) {
     const memberRoles = interaction.member.roles.cache;
     const value = interaction.values[0];
 
     if (memberRoles.has(SAUCES.PIQUANTE)) {
-        interaction.reply({content: 'Tu ne peux pas choisir une autre sauce car tu es softban !', ephemeral: true});
+        await interaction.reply({content: 'Tu ne peux pas choisir une autre sauce car tu es softban !', ephemeral: true});
     }
     else if (memberRoles.has(SAUCES.ANCESTRALE) || memberRoles.has(SAUCES.NATURE)) {
-        interaction.reply({content: 'Tu ne peux pas choisir une autre sauce car tu es déjà parfait comme ça !', ephemeral: true});
+        await interaction.reply({content: 'Tu ne peux pas choisir une autre sauce car tu es déjà parfait comme ça !', ephemeral: true});
     }
     else if (Object.hasOwn(SAUCE_CHOICES, value)) {
         const { roleId, label } = SAUCE_CHOICES[value];
 
-        interaction.reply({content: `Très bien, tu seras mangé avec ${label} !`, ephemeral: true});
-        oldRoleRemover(interaction.member);
-        interaction.member.roles.add(roleId);
+        await interaction.reply({content: `Très bien, tu seras mangé avec ${label} !`, ephemeral: true});
+        await oldRoleRemover(interaction.member);
+        await interaction.member.roles.add(roleId);
     }
 }
 
@@ -37,12 +38,17 @@ module.exports = {
     name: 'interactionCreate',
 
     async execute(client, interaction) {
-        if (interaction.type === Discord.InteractionType.ApplicationCommand) {
-            let command = require(`../commands/${interaction.commandName}`);
-            command.run(client, interaction, interaction.options, interaction.user);
+        try {
+            if (interaction.type === Discord.InteractionType.ApplicationCommand) {
+                let command = require(`../commands/${interaction.commandName}`);
+                await command.run(client, interaction, interaction.options, interaction.user);
+            }
+            else if (interaction.isStringSelectMenu() && interaction.customId === 'roleSelector') {
+                await handleSauceMenu(interaction);
+            }
         }
-        else if (interaction.isStringSelectMenu() && interaction.customId === 'roleSelector') {
-            handleSauceMenu(interaction);
+        catch (error) {
+            await handleInteractionError(interaction, error, interaction.commandName ?? interaction.customId);
         }
     }
 };

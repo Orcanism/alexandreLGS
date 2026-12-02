@@ -114,6 +114,64 @@ describe('events/interactionCreate : menu de sauces', () => {
         assert.equal(replies.length, 1);
     });
 
+    it('erreur Discord pendant l\'attribution du rôle : prévient l\'utilisateur sans planter', async (t) => {
+        t.mock.method(console, 'error', () => {});
+        const interaction = createMenuInteraction({ values: ['ketchup'] });
+        interaction.replied = true;
+        interaction.followUp = options => { interaction.replies.push(options); return Promise.resolve(); };
+        interaction.member.roles.add = () => Promise.reject(new Error('Missing Permissions'));
+
+        await interactionCreate.execute({}, interaction);
+
+        assert.equal(interaction.replies.length, 2);
+        assert.equal(interaction.replies[1].content, 'Une erreur est survenue, réessaie dans un instant.');
+    });
+
+    it('interaction expirée (10062) sur le menu : aucune exception ni message supplémentaire', async (t) => {
+        t.mock.method(console, 'error', () => {});
+        const interaction = createMenuInteraction({ values: ['ketchup'] });
+        interaction.reply = () => Promise.reject(Object.assign(new Error('Unknown interaction'), { code: 10062 }));
+
+        await interactionCreate.execute({}, interaction);
+
+        assert.deepEqual(interaction.added, []);
+    });
+
+    it('commande qui lève une erreur : message d\'erreur au lieu d\'un plantage', async (t) => {
+        t.mock.method(console, 'error', () => {});
+        const replies = [];
+        const interaction = {
+            type: 2,
+            commandName: 'rule',
+            options: {},
+            user: { id: '1' },
+            isStringSelectMenu: () => false,
+            reply: options => { replies.push(options); return Promise.resolve(); }
+        };
+
+        await interactionCreate.execute({}, interaction);
+
+        assert.equal(replies.length, 1);
+        assert.equal(replies[0].content, 'Une erreur est survenue, réessaie dans un instant.');
+    });
+
+    it('commande inconnue : message d\'erreur au lieu d\'un plantage', async (t) => {
+        t.mock.method(console, 'error', () => {});
+        const replies = [];
+        const interaction = {
+            type: 2,
+            commandName: 'nexistepas',
+            options: {},
+            user: { id: '1' },
+            isStringSelectMenu: () => false,
+            reply: options => { replies.push(options); return Promise.resolve(); }
+        };
+
+        await interactionCreate.execute({}, interaction);
+
+        assert.equal(replies.length, 1);
+    });
+
     it('ignore un autre menu', async () => {
         const interaction = createMenuInteraction({ customId: 'autre' });
 
