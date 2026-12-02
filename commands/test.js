@@ -1,7 +1,4 @@
 const Discord = require('discord.js');
-const fs = require('fs');
-const https = require('https');
-const jsdom = require('jsdom');
 const cron = require('cron');
 
 module.exports = {
