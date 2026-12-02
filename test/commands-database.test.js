@@ -1,3 +1,4 @@
+const Discord = require('discord.js');
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 
@@ -100,7 +101,7 @@ describe('Commandes avec SQLite', () => {
             'Le format de la date est incorrecte, le format demandé est : **dd/mm/yyyy**'
         );
 
-        assert.equal(msg.replies[0].ephemeral, true);
+        assert.equal(msg.replies[0].flags, Discord.MessageFlags.Ephemeral);
     });
 
     it('leaderboard : refuse un classement de moins de quatre membres', async (t) => {
@@ -248,7 +249,7 @@ describe('Commandes avec composants Discord', () => {
         );
 
         assert.equal(msg.replies[0].content, 'Voilà pour toi !');
-        assert.equal(msg.replies[0].ephemeral, true);
+        assert.equal(msg.replies[0].flags, Discord.MessageFlags.Ephemeral);
     });
 
 });

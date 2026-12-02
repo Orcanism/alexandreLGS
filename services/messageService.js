@@ -27,8 +27,7 @@ async function checkAntiSpam(msg) {
 async function softbanMember(msg) {
     await msg.member.roles.set([SAUCES.PIQUANTE]);
     await msg.reply({
-        content: 'Vous avez été softban, contactez une Knack ancestrale pour récupérer vos roles !',
-        ephemeral: true
+        content: 'Vous avez été softban, contactez une Knack ancestrale pour récupérer vos roles !'
     });
 }
 

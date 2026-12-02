@@ -31,7 +31,7 @@ module.exports = {
                 msg.reply('https://rule34.xxx/index.php?page=post&s=list&tags=league_of_legends');
                 break;
             default:
-                msg.reply({content: 'Cette règle n\'éxiste pas, les règles existante sont : 1, 2, 3, 4, 34 !', ephemeral: true});
+                msg.reply({content: 'Cette règle n\'éxiste pas, les règles existante sont : 1, 2, 3, 4, 34 !', flags: Discord.MessageFlags.Ephemeral});
                 break;
         }
     }

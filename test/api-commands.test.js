@@ -1,5 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const Discord = require('discord.js');
 
 const meteo = require('../commands/meteo');
 const uwu = require('../commands/uwu');
@@ -47,7 +48,7 @@ test('meteo : signale une erreur HTTP', async (t) => {
 
     assert.deepEqual(msg.replies, [{
         content: 'L\'erreur 500 est survenue. Veuillez réessayer',
-        ephemeral: true
+        flags: Discord.MessageFlags.Ephemeral
     }]);
 });
 
@@ -92,7 +93,7 @@ test('uwu : signale une erreur HTTP', async (t) => {
 
     assert.deepEqual(msg.replies, [{
         content: 'L\'erreur 500 est survenue. Veuillez réessayer',
-        ephemeral: true
+        flags: Discord.MessageFlags.Ephemeral
     }]);
 });
 

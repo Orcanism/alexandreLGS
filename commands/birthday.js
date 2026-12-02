@@ -1,3 +1,4 @@
+const Discord = require('discord.js');
 const { statements } = require('../database');
 const { formatDate } = require('../utils/date');
 
@@ -30,7 +31,7 @@ module.exports = {
         else {
             msg.reply({
                 content: 'Le format de la date est incorrecte, le format demandé est : **dd/mm/yyyy**',
-                ephemeral: true
+                flags: Discord.MessageFlags.Ephemeral
             });
         }
     }

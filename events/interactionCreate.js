@@ -20,15 +20,15 @@ async function handleSauceMenu(interaction) {
     const value = interaction.values[0];
 
     if (memberRoles.has(SAUCES.PIQUANTE)) {
-        await interaction.reply({content: 'Tu ne peux pas choisir une autre sauce car tu es softban !', ephemeral: true});
+        await interaction.reply({content: 'Tu ne peux pas choisir une autre sauce car tu es softban !', flags: Discord.MessageFlags.Ephemeral});
     }
     else if (memberRoles.has(SAUCES.ANCESTRALE) || memberRoles.has(SAUCES.NATURE)) {
-        await interaction.reply({content: 'Tu ne peux pas choisir une autre sauce car tu es déjà parfait comme ça !', ephemeral: true});
+        await interaction.reply({content: 'Tu ne peux pas choisir une autre sauce car tu es déjà parfait comme ça !', flags: Discord.MessageFlags.Ephemeral});
     }
     else if (Object.hasOwn(SAUCE_CHOICES, value)) {
         const { roleId, label } = SAUCE_CHOICES[value];
 
-        await interaction.reply({content: `Très bien, tu seras mangé avec ${label} !`, ephemeral: true});
+        await interaction.reply({content: `Très bien, tu seras mangé avec ${label} !`, flags: Discord.MessageFlags.Ephemeral});
         await oldRoleRemover(interaction.member);
         await interaction.member.roles.add(roleId);
     }

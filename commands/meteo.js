@@ -16,7 +16,7 @@ module.exports = {
             await msg.reply(`À Skopje il fait **${temp}°** avec une couverture nuageuse de **${sky}%**`);
         }
         else {
-            await msg.reply({content: `L\'erreur ${status} est survenue. Veuillez réessayer`, ephemeral : true});
+            await msg.reply({content: `L\'erreur ${status} est survenue. Veuillez réessayer`, flags: Discord.MessageFlags.Ephemeral});
         }
     }
 }

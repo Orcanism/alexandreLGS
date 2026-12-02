@@ -19,6 +19,6 @@ module.exports = {
             messageToSend += messageToSendList[i] + '\n';   
         }
         msg.channel.send(messageToSend);
-        msg.reply({content: 'Voilà pour toi !', ephemeral: true});
+        msg.reply({content: 'Voilà pour toi !', flags: Discord.MessageFlags.Ephemeral});
     }
 }

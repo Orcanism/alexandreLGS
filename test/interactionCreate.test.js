@@ -1,5 +1,6 @@
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
+const Discord = require('discord.js');
 
 const interactionCreate = require('../events/interactionCreate');
 const { oldRoleRemover, SAUCE_ROLE_IDS } = require('../utils/roles');
@@ -46,7 +47,7 @@ describe('events/interactionCreate : menu de sauces', () => {
 
             await interactionCreate.execute({}, interaction);
 
-            assert.deepEqual(interaction.replies, [{ content: message, ephemeral: true }]);
+            assert.deepEqual(interaction.replies, [{ content: message, flags: Discord.MessageFlags.Ephemeral }]);
             assert.deepEqual(interaction.added, [roleId]);
         });
     }

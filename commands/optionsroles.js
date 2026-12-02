@@ -22,6 +22,6 @@ module.exports = {
 
     async run(client, msg, args, author) {
         msg.channel.send({content: 'Sélectionne l\'une de ces options pour choisir la sauce avec laquelle tu veux être mangé', components: [row]});
-        msg.reply({content: 'Voilà pour toi !', ephemeral: true});
+        msg.reply({content: 'Voilà pour toi !', flags: Discord.MessageFlags.Ephemeral});
     }
 }
