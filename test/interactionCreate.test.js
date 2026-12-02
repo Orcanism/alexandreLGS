@@ -86,6 +86,34 @@ describe('events/interactionCreate : menu de sauces', () => {
         assert.deepEqual(interaction.added, []);
     });
 
+    it('ignore une valeur inconnue du menu', async () => {
+        for (const value of ['inconnue', 'constructor']) {
+            const interaction = createMenuInteraction({ values: [value] });
+
+            await interactionCreate.execute({}, interaction);
+
+            assert.deepEqual(interaction.replies, []);
+            assert.deepEqual(interaction.added, []);
+            assert.deepEqual(interaction.removed, []);
+        }
+    });
+
+    it('lance la commande slash demandée', async () => {
+        const replies = [];
+        const interaction = {
+            type: 2,
+            commandName: 'credit',
+            options: {},
+            user: {},
+            isStringSelectMenu: () => false,
+            reply: options => { replies.push(options); return Promise.resolve(); }
+        };
+
+        await interactionCreate.execute({}, interaction);
+
+        assert.equal(replies.length, 1);
+    });
+
     it('ignore un autre menu', async () => {
         const interaction = createMenuInteraction({ customId: 'autre' });
 
