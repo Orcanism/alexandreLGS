@@ -1,5 +1,6 @@
 private.json
 memberStats.json
-data/* 
+data/*
+node_modules/*
 
 upgradePrompt.txt
