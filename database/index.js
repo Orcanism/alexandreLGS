@@ -1,8 +1,7 @@
-
 const Database = require('better-sqlite3');
 const path = require('path');
 
-const dbPath = path.join(__dirname, 'data', 'memberStats.sqlite');
+const dbPath = path.join(__dirname, '..', 'data', 'memberStats.sqlite');
 const db = new Database(dbPath);
 
 db.pragma('journal_mode = WAL');
