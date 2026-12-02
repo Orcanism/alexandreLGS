@@ -242,7 +242,8 @@ describe('Commandes avec composants Discord', () => {
                 'moutarde',
                 'sauceChinoise',
                 'sauceBlanche',
-                'sauceCurry'
+                'sauceCurry',
+                'sauceRiche'
             ]
         );
 

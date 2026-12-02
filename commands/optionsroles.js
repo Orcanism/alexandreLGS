@@ -11,7 +11,8 @@ var row = new Discord.ActionRowBuilder().addComponents(
 			{emoji: '🧴', label: 'Knack moutarde', value: 'moutarde'},
 			{emoji: '🇨🇳', label: 'Knack sauce chinoise', value: 'sauceChinoise'},
 			{emoji: '⚪', label: 'Knack sauce blanche', value: 'sauceBlanche'},
-			{emoji: '🍛', label: 'Knack sauce curry', value: 'sauceCurry'}
+			{emoji: '🍛', label: 'Knack sauce curry', value: 'sauceCurry'},
+			{emoji: '💰', label: 'Knack sauce riche', value: 'sauceRiche'}
 		])
 )
 

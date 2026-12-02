@@ -36,7 +36,8 @@ describe('events/interactionCreate : menu de sauces', () => {
         ['moutarde', SAUCES.MOUTARDE, 'Très bien, tu seras mangé avec de la moutarde !'],
         ['sauceChinoise', SAUCES.SAUCE_CHINOISE, 'Très bien, tu seras mangé avec de la sauce chinoise !'],
         ['sauceBlanche', SAUCES.SAUCE_BLANCHE, 'Très bien, tu seras mangé avec de la sauce blanche !'],
-        ['sauceCurry', SAUCES.SAUCE_CURRY, 'Très bien, tu seras mangé avec de la sauce curry !']
+        ['sauceCurry', SAUCES.SAUCE_CURRY, 'Très bien, tu seras mangé avec de la sauce curry !'],
+        ['sauceRiche', SAUCES.SAUCE_RICHE, 'Très bien, tu seras mangé avec de la sauce riche !']
     ];
 
     for (const [value, roleId, message] of sauces) {

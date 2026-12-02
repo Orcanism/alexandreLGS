@@ -1,6 +1,7 @@
 const Discord = require('discord.js');
 const { oldRoleRemover } = require('../utils/roles');
 const { SAUCES } = require('../utils/ids');
+const prefix = 'Très bien, tu seras mangé avec';
 
 module.exports = {
     name: 'interactionCreate',
@@ -21,34 +22,39 @@ module.exports = {
                     interaction.reply({content: 'Tu ne peux pas choisir une autre sauce car tu es déjà parfait comme ça !', ephemeral: true});
                 }
                 else if (interaction.values == 'ketchup') {
-                    interaction.reply({content: 'Très bien, tu seras mangé avec du ketchup !', ephemeral: true});
+                    interaction.reply({content: `${prefix} du ketchup !`, ephemeral: true});
                     oldRoleRemover(interaction.member);
                     interaction.member.roles.add(SAUCES.KETCHUP);
                 }
                 else if (interaction.values == 'mayonnaise') {
-                    interaction.reply({content: 'Très bien, tu seras mangé avec de la mayonnaise !', ephemeral: true});
+                    interaction.reply({content: `${prefix} de la mayonnaise !`, ephemeral: true});
                     oldRoleRemover(interaction.member);
                     interaction.member.roles.add(SAUCES.MAYONNAISE);
                 }
                 else if (interaction.values == 'moutarde') {
-                    interaction.reply({content: 'Très bien, tu seras mangé avec de la moutarde !', ephemeral: true});
+                    interaction.reply({content: `${prefix} de la moutarde !`, ephemeral: true});
                     oldRoleRemover(interaction.member);
                     interaction.member.roles.add(SAUCES.MOUTARDE);
                 }
                 else if (interaction.values == 'sauceChinoise') {
-                    interaction.reply({content: 'Très bien, tu seras mangé avec de la sauce chinoise !', ephemeral: true});
+                    interaction.reply({content: `${prefix} de la sauce chinoise !`, ephemeral: true});
                     oldRoleRemover(interaction.member);
                     interaction.member.roles.add(SAUCES.SAUCE_CHINOISE);
                 }
                 else if (interaction.values == 'sauceBlanche') {
-                    interaction.reply({content: 'Très bien, tu seras mangé avec de la sauce blanche !', ephemeral: true});
+                    interaction.reply({content: `${prefix} de la sauce blanche !`, ephemeral: true});
                     oldRoleRemover(interaction.member);
                     interaction.member.roles.add(SAUCES.SAUCE_BLANCHE);
                 }
                 else if (interaction.values == 'sauceCurry') {
-                    interaction.reply({content: 'Très bien, tu seras mangé avec de la sauce curry !', ephemeral: true});
+                    interaction.reply({content: `${prefix} de la sauce curry !`, ephemeral: true});
                     oldRoleRemover(interaction.member);
                     interaction.member.roles.add(SAUCES.SAUCE_CURRY);
+                }
+                else if (interaction.values == 'sauceRiche') {
+                    interaction.reply({content: `${prefix} de la sauce riche !`, ephemeral: true});
+                    oldRoleRemover(interaction.member);
+                    interaction.member.roles.add(SAUCES.SAUCE_RICHE);
                 }
             }
         }
