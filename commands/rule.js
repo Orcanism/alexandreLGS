@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { CHANNELS } = require('../utils/ids');
 
 module.exports = {
     name: 'rule',
@@ -21,7 +22,7 @@ module.exports = {
                 msg.reply('Si l\'un de ces champions est votre main, vous vous en prendrez plein la gueule par les membres de ce serveur ! \n **Ekko (Mid), Fizz, Master Yi, Teemo, Vayne (Top), Warwick, Yasuo, Yone, Yuumi**');
                 break;
             case 3:
-                msg.reply('Tout conflit doit être réglé par un <#1014611950568734851>');
+                msg.reply(`Tout conflit doit être réglé par un <#${CHANNELS.LEESIN1V1}>`);
                 break;
             case 4:
                 msg.reply('Ne défier jamais <@319851824872030209> en 1v1 Vel\'Koz ! C\'est à vos risques et périls');

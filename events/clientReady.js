@@ -1,6 +1,7 @@
 const cron = require('cron');
 const slashCommandHandler = require('../handlers/slashCommandsHanlder');
 const { getBirthdayMessage } = require('../services/birthdayService');
+const { CHANNELS } = require('../utils/ids');
 
 module.exports = {
     name: 'clientReady',
@@ -11,7 +12,7 @@ module.exports = {
             const message = getBirthdayMessage();
 
             if (message) {
-                client.channels.cache.get('985210201424674890').send(message);
+                client.channels.cache.get(CHANNELS.GENERAL).send(message);
             }
         });
         birthday.start();

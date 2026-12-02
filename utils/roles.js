@@ -1,14 +1,8 @@
-// IDs des rôles de sauce : ketchup, mayonnaise, moutarde, sauce chinoise,
-// sauce blanche, sauce curry, sauce riche
-const SAUCE_ROLE_IDS = [
-    '992849670248341714',
-    '1050446801817317496',
-    '992796420941811812',
-    '1057325637951569961',
-    '1054889587610243133',
-    '1058383818823843870',
-    '1452305712981082204'
-];
+const { SAUCES } = require('./ids');
+
+// Seules les vraies sauces sont retirées : ANCESTRALE, NATURE et PIQUANTE (softban) sont exclus
+const { ANCESTRALE, NATURE, PIQUANTE, ...sauceRoles } = SAUCES;
+const SAUCE_ROLE_IDS = Object.values(sauceRoles);
 
 // Retire l'ancien rôle de sauce du membre
 function oldRoleRemover(member) {

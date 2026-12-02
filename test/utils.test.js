@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 
 const { padTo2Digits, formatDate } = require('../utils/date');
 const { SAUCE_ROLE_IDS, oldRoleRemover } = require('../utils/roles');
+const { SAUCES } = require('../utils/ids');
 
 describe('utils/date', () => {
     it('padTo2Digits : complète avec un zéro', () => {
@@ -29,9 +30,9 @@ describe('utils/roles', () => {
     }
 
     it('oldRoleRemover : retire uniquement les rôles de sauce possédés', () => {
-        const member = createMember(['992849670248341714', '1058383818823843870', 'autre']);
+        const member = createMember([SAUCES.KETCHUP, SAUCES.SAUCE_CURRY, 'autre']);
         oldRoleRemover(member);
-        assert.deepEqual(member.removed, ['992849670248341714', '1058383818823843870']);
+        assert.deepEqual(member.removed, [SAUCES.KETCHUP, SAUCES.SAUCE_CURRY]);
     });
 
     it('oldRoleRemover : ne fait rien sans rôle de sauce', () => {

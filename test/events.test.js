@@ -3,64 +3,18 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const database = require('../database');
 const eventsHandler = require('../handlers/eventsHandler');
 const { ensureMemberExists } = require('../services/memberService');
+const { mockStatements, createMember, createMessage } = require('./helpers');
+const { CHANNELS, SAUCES } = require('../utils/ids');
 
 const guildMemberAdd = require('../events/guildMemberAdd');
 const guildMemberRemove = require('../events/guildMemberRemove');
 const messageCreate = require('../events/messageCreate');
 
-const SAUCE_KETCHUP = '992849670248341714';
-const SOFTBAN_CHANNEL = '1572973225845989486';
-const SOFTBAN_ROLE = '1363604129787678972';
-
-// Remplace des requêtes SQLite par des espions et les restaure à la fin du test
-function mockStatements(t, overrides) {
-    const calls = {};
-
-    for (const [name, impl] of Object.entries(overrides)) {
-        const original = database.statements[name];
-        t.after(() => { database.statements[name] = original; });
-
-        calls[name] = [];
-        database.statements[name] = {
-            get: (...args) => { calls[name].push(args); return impl.get ? impl.get(...args) : undefined; },
-            run: (...args) => { calls[name].push(args); }
-        };
-    }
-
-    return calls;
-}
-
-function createMember({ id = '1', nickname = null, ownedRoles = [] } = {}) {
-    const removed = [];
-    const setRoles = [];
-
-    return {
-        id,
-        displayName: 'Alexandre',
-        nickname,
-        removed,
-        setRoles,
-        roles: {
-            cache: { has: roleId => ownedRoles.includes(roleId) },
-            remove: roleId => { removed.push(roleId); return Promise.resolve(); },
-            set: roles => { setRoles.push(roles); return Promise.resolve(); }
-        }
-    };
-}
-
-function createMessage({ content = '', channelId = 'general', member = createMember() } = {}) {
-    return {
-        content,
-        member,
-        author: { id: member.id, bot: false, tag: 'Alexandre#0001', username: 'alex' },
-        channel: { id: channelId },
-        replies: [],
-        reply(message) { this.replies.push(message); return Promise.resolve(message); }
-    };
-}
+const SAUCE_KETCHUP = SAUCES.KETCHUP;
+const SOFTBAN_CHANNEL = CHANNELS.INTÉRESSANT;
+const SOFTBAN_ROLE = SAUCES.PIQUANTE;
 
 describe('services/memberService', () => {
     it('ensureMemberExists : crée un nouveau membre', (t) => {

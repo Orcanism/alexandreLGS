@@ -1,4 +1,3 @@
-
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 
@@ -6,6 +5,7 @@ const ping = require('../commands/ping');
 const credit = require('../commands/credit');
 const nationalite = require('../commands/nationalite');
 const rule = require('../commands/rule');
+const { CHANNELS } = require('../utils/ids');
 const papagei = require('../commands/papagei');
 
 // Création d'un faux environnement Discord
@@ -71,6 +71,19 @@ describe('Commandes Discord', () => {
         assert.equal(
             msg.replies[0],
             'Ne pourchassez jamais un Singed !'
+        );
+    });
+
+    it('rule : la règle 3 mentionne le salon des conflits', async () => {
+        const msg = createMockMessage();
+
+        await rule.run({}, msg, {
+            _hoistedOptions: [{ value: 3 }]
+        }, {});
+
+        assert.equal(
+            msg.replies[0],
+            `Tout conflit doit être réglé par un <#${CHANNELS.LEESIN1V1}>`
         );
     });
 
